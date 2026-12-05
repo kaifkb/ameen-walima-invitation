@@ -1,0 +1,143 @@
+/*
+ * Cascade order: the replica's stylesheet is injected into the "invitation"
+ * layer, so the Tailwind utilities used by the code window sit above it
+ * without the invitation's own rules being changed.
+ * Preflight is deliberately not imported: the invitation styles its own page.
+ */
+@layer invitation, theme, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* The invitation styles <body> itself; React only needs a pass-through host node. */
+#root {
+  display: contents;
+}
+
+html.code-dialog-open {
+  overflow: hidden;
+}
+
+.code-dock,
+.code-dialog {
+  font-family: var(--sans, system-ui, sans-serif);
+}
+
+.code-dock {
+  left: max(0.9rem, env(safe-area-inset-left));
+  bottom: max(0.9rem, env(safe-area-inset-bottom));
+}
+
+/* On phones the invitation has a fixed toolbar at the bottom: sit just above it, level with the language globe. */
+@media (max-width: 700px) {
+  .code-dock {
+    left: 0.65rem;
+    bottom: calc(4.3rem + env(safe-area-inset-bottom));
+  }
+
+  /* An icon button the size of the globe, so it covers as little of the page as possible. */
+  .code-dock__label {
+    display: none;
+  }
+
+  .code-dock__open {
+    width: 3rem;
+    height: 3rem;
+    min-height: 0;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+.code-dialog-title {
+  font-family: var(--serif, Georgia, serif);
+  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.code-dialog-title em {
+  color: #772c43;
+}
+
+.code-backdrop {
+  animation: code-fade 0.2s ease-out;
+}
+
+.code-dialog {
+  animation: code-rise 0.28s cubic-bezier(0.22, 0.8, 0.22, 1);
+}
+
+@keyframes code-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes code-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .code-backdrop,
+  .code-dialog {
+    animation: none;
+  }
+}
+
+/* Source viewer */
+.code-line {
+  display: flex;
+  min-width: max-content;
+  padding-inline-end: 1rem;
+}
+
+.code-gutter {
+  position: sticky;
+  left: 0;
+  flex: none;
+  width: 3.6rem;
+  padding-inline-end: 1rem;
+  text-align: right;
+  color: #8d767a;
+  background: #2b1d20;
+  user-select: none;
+}
+
+.code-text {
+  white-space: pre;
+}
+
+.tok-comment {
+  color: #9d888c;
+  font-style: italic;
+}
+
+.tok-string {
+  color: #e6c48f;
+}
+
+.tok-keyword,
+.tok-tag,
+.tok-at {
+  color: #ee9fb0;
+}
+
+.tok-number,
+.tok-color {
+  color: #bcd9a6;
+}
+
+.tok-attr,
+.tok-prop {
+  color: #cdb9ee;
+}
+
+.tok-func,
+.tok-var {
+  color: #9fd3c2;
+}
